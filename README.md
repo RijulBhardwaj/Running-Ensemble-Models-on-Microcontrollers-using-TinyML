@@ -1,9 +1,106 @@
-# Running Ensemble Models on Microcontrollers using TinyML
+<div align="center">
 
-Based on this technique, we showcase one use-case among the endless possibilities of this method:  
-Developed a **gas sensor detection system** using an **Ensemble Random Forest model** on an **Arduino R3 microcontroller**, demonstrating the feasibility of running heavy ensemble models on resource-constrained devices with **TinyML optimization**.
+<img src="assets/logo.svg" alt="logo" width="120" height="120">
+
+# Running Ensemble Models on Microcontrollers (TinyML)
+
+**Gas-leak detection with an MQ2 sensor, an Arduino UNO and SMS alerts over a SIM800 GSM module, backed by a Random Forest gas-type classifier.**
+
+![Arduino](https://img.shields.io/badge/Arduino-UNO-00979D?logo=arduino&logoColor=white)
+![Python](https://img.shields.io/badge/Python-3.x-3776AB?logo=python&logoColor=white)
+![scikit-learn](https://img.shields.io/badge/scikit--learn-Random%20Forest-F7931E?logo=scikitlearn&logoColor=white)
+![License](https://img.shields.io/badge/License-MIT-green)
+
+<p><a href="#features">Features</a> · <a href="#architecture">Architecture</a> · <a href="#quickstart">Quickstart</a> · <a href="#results">Results</a> · <a href="#roadmap">Roadmap</a></p>
+
+<img src="assets/banner.svg" alt="Gas-leak detector: MQ2 sensor to Arduino UNO to SIM800 SMS alert, plus an offline Random Forest gas-type classifier with 0.98 accuracy." width="900">
+
+</div>
+
+## Features
+
+- MQ2 gas sensor read on an Arduino UNO (analog pin A0), with threshold-based severity, fire-risk and flammability labels (`arduino_code/finalcode.ino`).
+- SMS alert and call through a SIM800 GSM module using AT commands; buzzer, relay and servo outputs.
+- Random Forest (100 trees) gas-type classifier trained on a 7-sensor MQ dataset (`EDA/main.py`).
+- Serial-to-Flask logging experiment (`Implementation 1/`) and a small TensorFlow experiment (`tflite_implement.py`).
+
+## Architecture
+
+```mermaid
+flowchart LR
+  MQ2[MQ2 gas sensor] -->|analog A0| UNO[Arduino UNO]
+  UNO -->|AT commands, pins 2/3| SIM[SIM800 GSM]
+  SIM --> SMS[SMS alert to phone]
+  UNO --> BZ[Buzzer pin 8]
+  UNO --> RL[Relay pin 9]
+  UNO --> SV[Servo pin 10]
+  UNO -->|serial 9600| PC[PC: Python scripts]
+  PC --> RF[Random Forest classifier]
+```
+
+## Hardware BOM and pin table (from `arduino_code/finalcode.ino`)
+
+| Part | Arduino UNO pin |
+|---|---|
+| MQ2 gas sensor (analog out) | A0 |
+| SIM800 (software serial) | 2 and 3 (`SIM800_TX`, `SIM800_RX`) |
+| Buzzer | 8 |
+| Relay | 9 |
+| Servo | 10 |
+
+![Wiring diagram: MQ2 to A0, SIM800 to D2/D3, buzzer to D8, relay to D9, servo to D10 on an Arduino UNO, SIM800 on its own 5V supply](assets/wiring.svg)
+
+SIM800 needs its own external supply (the UNO 5 V rail cannot source its current bursts). The alert number is the `PHONE_1` constant in the sketch; replace the placeholder before flashing.
+
+## Quickstart
+
+Machine-learning part (verified on Python 3.11, pandas 2.2, scikit-learn 1.5):
+
+```bash
+cd "GAS DETECTION ML MODEL + ARDUINO"
+pip install -r requirements.txt
+python EDA/main.py
+```
+
+Firmware: open `arduino_code/finalcode.ino` in the Arduino IDE, set `PHONE_1`, select board Arduino UNO, upload. Needs the `Servo` and `SoftwareSerial` libraries (bundled with the IDE). The sketch itself was not re-flashed for this README.
+
+## Results
+
+Measured with `python EDA/main.py`.
+
+Random Forest on `dataset/Gas_Sensors_Measurements.csv`, 70/30 split, `random_state=42`, 1,920 test rows:
+
+| Class | Precision | Recall |
+|---|---|---|
+| Mixture | 1.00 | 1.00 |
+| NoGas | 0.97 | 0.95 |
+| Perfume | 0.95 | 0.96 |
+| Smoke | 1.00 | 1.00 |
+
+Overall accuracy 0.98. This is an offline evaluation on a public dataset, not a field test of the hardware. The shipped Arduino sketch uses threshold rules; the forest is not deployed on the board in this repository.
+
+## Project structure
+
+```
+GAS DETECTION ML MODEL + ARDUINO/
+  EDA/                  Random Forest training and threshold derivation (main.py)
+  arduino_code/         finalcode.ino (full firmware), mq2_gas_sensor.ino
+  Implementation 1/     Serial-to-Flask data logging experiment
+  dataset/              MQ sensor CSVs and MQ-2 datasheet
+  test1.py, test2.py    Serial + decision-tree experiments
+  tflite_implement.py   TensorFlow experiment
+  re_implementation.c   C re-implementation of the sketch
+```
+
+## Roadmap
+
+- Export the trained forest to C (for example with micromlgen) and run it on the UNO.
+- Add a wiring diagram image (the `/hardware` folder referenced below does not exist yet).
+- Calibrate the PPM conversion against a reference gas.
 
 ---
+
+# Detailed design notes (original write-up)
 
 # Gas Leakage Detector Using GSM & Arduino with SMS Alert
 

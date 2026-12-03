@@ -13,7 +13,7 @@ int gasThreshold = 150;
 
 // SIM800C setup
 SoftwareSerial sim800SS(SIM800_TX, SIM800_RX);
-char PHONE_1[21] = "7004012040"; // Replace with your phone number
+char PHONE_1[21] = "+10000000000"; // Replace with your phone number
 char gasalert[141] = "Gas Leakage Detected";
 
 // Servo setup

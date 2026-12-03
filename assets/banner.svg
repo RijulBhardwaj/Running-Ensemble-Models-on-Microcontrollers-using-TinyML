@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="600" viewBox="0 0 1200 600" role="img" aria-labelledby="t d">
+<title id="t">Ensemble Models on Microcontrollers</title><desc id="d">Gas-leak detector: MQ2 sensor to Arduino UNO to SIM800 SMS alert, plus an offline Random Forest gas-type classifier with 0.98 accuracy.</desc>
+<defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9A3412"/><stop offset="1" stop-color="#0b1020"/></linearGradient><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F97316"/><stop offset="1" stop-color="#9A3412"/></linearGradient></defs>
+<rect width="1200" height="600" fill="url(#bg)"/>
+<circle cx="1100" cy="60" r="240" fill="#F97316" opacity="0.12"/><circle cx="1180" cy="580" r="190" fill="#F97316" opacity="0.10"/>
+<g transform="translate(64 56) scale(1.0)"><rect width="128" height="128" rx="28" fill="url(#lg)"/><rect x="1.5" y="1.5" width="125" height="125" rx="26.5" fill="none" stroke="#fff" stroke-opacity=".25" stroke-width="3"/><rect x="38" y="38" width="52" height="52" rx="8" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" fill="none"/><path d="M52 28v10M76 28v10M52 90v10M76 90v10M28 52h10M28 76h10M90 52h10M90 76h10" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" fill="none"/><circle cx="64" cy="64" r="5" fill="#fff"/><path d="M64 64L54 56M64 64L74 56M64 64v12" stroke="#fff" stroke-width="4" stroke-linecap="round"/></g>
+<text x="212" y="100" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="56" font-weight="700" fill="#f8fafc">Ensemble Models on</text>
+<text x="212" y="158" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="56" font-weight="700" fill="#f8fafc">Microcontrollers</text>
+<text x="212" y="212" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="26" fill="#cbd5e1">TinyML gas-leak detection: MQ2 + Arduino + SIM800 SMS alerts</text>
+<rect x="64.0" y="262" width="235.0" height="96" rx="14" fill="#ffffff" fill-opacity="0.08" stroke="#fcc096" stroke-width="2"/>
+<circle cx="68.0" cy="262" r="15" fill="#fcc096"/><text x="68.0" y="268" text-anchor="middle" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="18" font-weight="700" fill="#0f172a">1</text>
+<text x="181.5" y="305" text-anchor="middle" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="22" font-weight="700" fill="#f8fafc">MQ2 sensor</text>
+<text x="181.5" y="334" text-anchor="middle" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="18" fill="#cbd5e1">gas reading</text>
+<path d="M307.0 310 h24 m-10 -9 l10 9 l-10 9" fill="none" stroke="#fcc096" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="343.0" y="262" width="235.0" height="96" rx="14" fill="#ffffff" fill-opacity="0.08" stroke="#fcc096" stroke-width="2"/>
+<circle cx="347.0" cy="262" r="15" fill="#fcc096"/><text x="347.0" y="268" text-anchor="middle" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="18" font-weight="700" fill="#0f172a">2</text>
+<text x="460.5" y="305" text-anchor="middle" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="22" font-weight="700" fill="#f8fafc">Arduino UNO</text>
+<text x="460.5" y="334" text-anchor="middle" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="18" fill="#cbd5e1">threshold rules</text>
+<path d="M586.0 310 h24 m-10 -9 l10 9 l-10 9" fill="none" stroke="#fcc096" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="622.0" y="262" width="235.0" height="96" rx="14" fill="#ffffff" fill-opacity="0.08" stroke="#fcc096" stroke-width="2"/>
+<circle cx="626.0" cy="262" r="15" fill="#fcc096"/><text x="626.0" y="268" text-anchor="middle" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="18" font-weight="700" fill="#0f172a">3</text>
+<text x="739.5" y="305" text-anchor="middle" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="22" font-weight="700" fill="#f8fafc">SIM800 GSM</text>
+<text x="739.5" y="334" text-anchor="middle" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="18" fill="#cbd5e1">over serial</text>
+<path d="M865.0 310 h24 m-10 -9 l10 9 l-10 9" fill="none" stroke="#fcc096" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="901.0" y="262" width="235.0" height="96" rx="14" fill="#ffffff" fill-opacity="0.08" stroke="#fcc096" stroke-width="2"/>
+<circle cx="905.0" cy="262" r="15" fill="#fcc096"/><text x="905.0" y="268" text-anchor="middle" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="18" font-weight="700" fill="#0f172a">4</text>
+<text x="1018.5" y="305" text-anchor="middle" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="22" font-weight="700" fill="#f8fafc">SMS alert</text>
+<text x="1018.5" y="334" text-anchor="middle" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="18" fill="#cbd5e1">to your phone</text>
+<rect x="64" y="402" width="1072" height="144" rx="18" fill="#ffffff" fill-opacity="0.07"/><rect x="64" y="402" width="8" height="144" rx="4" fill="#fcc096"/>
+<text x="104" y="490" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="54" font-weight="700" fill="#fcc096">0.98</text>
+<text x="500" y="464" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="24" fill="#f1f5f9">Random Forest accuracy on 1,920 test rows. Offline</text>
+<text x="500" y="502" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="24" fill="#f1f5f9">evaluation; the sketch uses thresholds, not the forest</text>
+</svg>

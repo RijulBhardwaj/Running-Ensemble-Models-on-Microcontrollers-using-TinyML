@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="760" viewBox="0 0 1200 760" role="img" aria-labelledby="t d"><title id="t">Gas leak detector wiring (arduino_code/finalcode.ino)</title><desc id="d">Arduino UNO wiring: MQ2 gas sensor to A0, SIM800 GSM to D2 and D3 over software serial, buzzer to D8, relay to D9, servo signal to D10. The SIM800 needs its own external 5V supply with ground shared with the UNO.</desc>
+<rect width="1200" height="760" rx="18" fill="#f8fafc"/>
+<text x="600" y="56" text-anchor="middle" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="30" font-weight="700" fill="#0f172a">Gas leak detector wiring (arduino_code/finalcode.ino)</text>
+<rect x="560" y="100" width="230" height="600" rx="14" fill="#bfdbfe" stroke="#334155" stroke-width="2"/><text x="675" y="396" text-anchor="middle" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="22" font-weight="700" fill="#0f172a">Arduino UNO</text><text x="675" y="426" text-anchor="middle" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="20" fill="#334155">ATmega328P</text>
+<rect x="40" y="130" width="360" height="64" rx="14" fill="#fed7aa" stroke="#334155" stroke-width="2"/><text x="220" y="162" text-anchor="middle" dominant-baseline="middle" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="21" font-weight="700" fill="#0f172a">MQ2 gas sensor (analog out)</text>
+<path d="M400 162 H560" stroke="#f97316" stroke-width="4" fill="none"/>
+<text x="480" y="150" text-anchor="middle" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="20" fill="#0f172a">A0</text>
+<rect x="40" y="242" width="360" height="64" rx="14" fill="#e2e8f0" stroke="#334155" stroke-width="2"/><text x="220" y="274" text-anchor="middle" dominant-baseline="middle" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="21" font-weight="700" fill="#0f172a">SIM800 GSM (software serial)</text>
+<path d="M400 274 H560" stroke="#8b5cf6" stroke-width="4" fill="none"/>
+<text x="480" y="262" text-anchor="middle" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="20" fill="#0f172a">D2 / D3</text>
+<rect x="40" y="354" width="360" height="64" rx="14" fill="#e2e8f0" stroke="#334155" stroke-width="2"/><text x="220" y="386" text-anchor="middle" dominant-baseline="middle" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="21" font-weight="700" fill="#0f172a">Buzzer</text>
+<path d="M400 386 H560" stroke="#ef4444" stroke-width="4" fill="none"/>
+<text x="480" y="374" text-anchor="middle" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="20" fill="#0f172a">D8</text>
+<rect x="40" y="466" width="360" height="64" rx="14" fill="#e2e8f0" stroke="#334155" stroke-width="2"/><text x="220" y="498" text-anchor="middle" dominant-baseline="middle" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="21" font-weight="700" fill="#0f172a">Relay</text>
+<path d="M400 498 H560" stroke="#10b981" stroke-width="4" fill="none"/>
+<text x="480" y="486" text-anchor="middle" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="20" fill="#0f172a">D9</text>
+<rect x="40" y="578" width="360" height="64" rx="14" fill="#e2e8f0" stroke="#334155" stroke-width="2"/><text x="220" y="610" text-anchor="middle" dominant-baseline="middle" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="21" font-weight="700" fill="#0f172a">Servo (signal)</text>
+<path d="M400 610 H560" stroke="#0ea5e9" stroke-width="4" fill="none"/>
+<text x="480" y="598" text-anchor="middle" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="20" fill="#0f172a">D10</text>
+<rect x="900" y="266" width="260" height="64" rx="14" fill="#fde68a" stroke="#334155" stroke-width="2"/><text x="1030" y="298" text-anchor="middle" dominant-baseline="middle" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="21" font-weight="700" fill="#0f172a">External 5V supply</text>
+<path d="M900 298 H845 V314 H790" fill="none" stroke="#8b5cf6" stroke-width="4" stroke-dasharray="8 6"/>
+<text x="1030" y="364" text-anchor="middle" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="20" fill="#334155">SIM800 needs its own supply;</text>
+<text x="1030" y="392" text-anchor="middle" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="20" fill="#334155">share GND with the UNO</text>
+</svg>

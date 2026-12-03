@@ -1,3 +1,4 @@
+from pathlib import Path
 import pandas as pd
 from sklearn.model_selection import train_test_split
 from sklearn.ensemble import RandomForestClassifier
@@ -84,7 +85,7 @@ def derive_thresholds(clf, X, y):
 # Main function
 def main():
     # Set file path to your dataset
-    file_path = "C:/Coding Projects/GAS DETECTION ML MODEL + ARDUINO/dataset/Gas_Sensors_Measurements.csv"
+    file_path = Path(__file__).resolve().parent.parent / "dataset" / "Gas_Sensors_Measurements.csv"
 
 
 
