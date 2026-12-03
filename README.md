@@ -1,5 +1,7 @@
 <div align="center">
 
+<img src="assets/logo.svg" alt="logo" width="120" height="120">
+
 # Running Ensemble Models on Microcontrollers (TinyML)
 
 **Gas-leak detection with an MQ2 sensor, an Arduino UNO and SMS alerts over a SIM800 GSM module, backed by a Random Forest gas-type classifier.**
@@ -8,6 +10,8 @@
 ![Python](https://img.shields.io/badge/Python-3.x-3776AB?logo=python&logoColor=white)
 ![scikit-learn](https://img.shields.io/badge/scikit--learn-Random%20Forest-F7931E?logo=scikitlearn&logoColor=white)
 ![License](https://img.shields.io/badge/License-MIT-green)
+
+<p><a href="#features">Features</a> · <a href="#architecture">Architecture</a> · <a href="#quickstart">Quickstart</a> · <a href="#results">Results</a> · <a href="#roadmap">Roadmap</a></p>
 
 </div>
 
@@ -56,7 +60,9 @@ python EDA/main.py
 
 Firmware: open `arduino_code/finalcode.ino` in the Arduino IDE, set `PHONE_1`, select board Arduino UNO, upload. Needs the `Servo` and `SoftwareSerial` libraries (bundled with the IDE). The sketch itself was not re-flashed for this README.
 
-## Results (measured, `python EDA/main.py`)
+## Results
+
+Measured with `python EDA/main.py`.
 
 Random Forest on `dataset/Gas_Sensors_Measurements.csv`, 70/30 split, `random_state=42`, 1,920 test rows:
 
