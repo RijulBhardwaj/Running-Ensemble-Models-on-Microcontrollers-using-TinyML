@@ -1,0 +1,12 @@
+# Core: EDA/main.py (Random Forest gas-type classifier)
+pandas
+scikit-learn
+matplotlib
+seaborn
+numpy
+# Serial / server experiments (test1.py, test2.py, Implementation 1/)
+pyserial
+flask
+requests
+# Only for tflite_implement.py
+tensorflow

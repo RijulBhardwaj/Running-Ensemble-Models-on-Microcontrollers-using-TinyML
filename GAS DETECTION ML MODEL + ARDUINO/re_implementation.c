@@ -29,7 +29,7 @@ SoftwareSerial sim800SS(SIM800_TX, SIM800_RX);
 Servo gasValveServo;
 
 // Phone Configuration
-char PHONE_1[21] = "7004012040";
+char PHONE_1[21] = "+10000000000";
 String alertMessage = "DANGER! Gas Leak Detected:\n";
 
 void setup() {
