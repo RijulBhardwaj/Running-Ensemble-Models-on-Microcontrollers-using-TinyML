@@ -1,21 +1,49 @@
 <div align="center">
 
-<img src="assets/logo.svg" alt="logo" width="120" height="120">
+<table>
+<tr>
+<td width="170" align="center"><img src="assets/mascot.svg" width="140" alt="Cartoon sniffing robot holding a microcontroller chip, with green gas wisps nearby."></td>
+<td>
+<h1>Running Ensemble Models on Microcontrollers (TinyML)</h1>
+<b>MQ2 sensor, Arduino UNO and a SIM800 module that texts you when gas shows up.</b><br>
+<b>A Random Forest gas-type classifier trained offline.</b>
+</td>
+</tr>
+</table>
 
-# Running Ensemble Models on Microcontrollers (TinyML)
+<p align="center">
+<a href="#quickstart"><img src="https://img.shields.io/badge/QUICK_START-RUN_IT-22C55E?style=for-the-badge&labelColor=0D1117" alt="QUICK START: RUN IT"></a>
+<a href="#results"><img src="https://img.shields.io/badge/RF_ACCURACY-0.98-10B981?style=for-the-badge&labelColor=0D1117" alt="RF ACCURACY: 0.98"></a>
+<img src="https://img.shields.io/badge/PYTHON-3.11_VERIFIED-3776AB?style=for-the-badge&labelColor=0D1117" alt="PYTHON: 3.11 VERIFIED">
+<a href="LICENSE"><img src="https://img.shields.io/badge/LICENSE-MIT-F59E0B?style=for-the-badge&labelColor=0D1117" alt="LICENSE: MIT"></a>
+<img src="https://img.shields.io/badge/STACK-ARDUINO_%2B_SCIKIT--LEARN-00979D?style=for-the-badge&labelColor=0D1117" alt="STACK: ARDUINO + SCIKIT-LEARN">
+</p>
+<p align="center">
+<img src="https://img.shields.io/badge/Arduino_UNO-00979D?style=flat&logo=arduino&logoColor=white" alt="Arduino UNO">
+<img src="https://img.shields.io/badge/MQ2-475569?style=flat" alt="MQ2">
+<img src="https://img.shields.io/badge/SIM800-0F766E?style=flat" alt="SIM800">
+<img src="https://img.shields.io/badge/scikit--learn-F7931E?style=flat&logo=scikitlearn&logoColor=white" alt="scikit-learn">
+<img src="https://img.shields.io/badge/pandas-150458?style=flat&logo=pandas&logoColor=white" alt="pandas">
+<img src="https://img.shields.io/badge/TensorFlow-FF6F00?style=flat&logo=tensorflow&logoColor=white" alt="TensorFlow">
+</p>
+<!-- LIVE_DEMO -->
 
-**Gas-leak detection with an MQ2 sensor, an Arduino UNO and SMS alerts over a SIM800 GSM module, backed by a Random Forest gas-type classifier.**
+<img src="https://readme-typing-svg.demolab.com/?font=Fira+Code&color=22C55E&background=0D1117&width=600&center=true&vCenter=true&lines=python+EDA%2Fmain.py" alt="Animated terminal line typing: python EDA/main.py">
 
-![Arduino](https://img.shields.io/badge/Arduino-UNO-00979D?logo=arduino&logoColor=white)
-![Python](https://img.shields.io/badge/Python-3.x-3776AB?logo=python&logoColor=white)
-![scikit-learn](https://img.shields.io/badge/scikit--learn-Random%20Forest-F7931E?logo=scikitlearn&logoColor=white)
-![License](https://img.shields.io/badge/License-MIT-green)
+<img src="assets/story.svg" width="100%" alt="Comic strip: a gas-sniffing robot worries about invisible leaks, builds an MQ2 plus Arduino plus SIM800 alert system, and a Random Forest reaches 0.98 accuracy offline.">
 
 <p><a href="#features">Features</a> · <a href="#architecture">Architecture</a> · <a href="#quickstart">Quickstart</a> · <a href="#results">Results</a> · <a href="#roadmap">Roadmap</a></p>
 
 <img src="assets/banner.svg" alt="Gas-leak detector: MQ2 sensor to Arduino UNO to SIM800 SMS alert, plus an offline Random Forest gas-type classifier with 0.98 accuracy." width="900">
 
 </div>
+
+## 📰 News
+
+- **2026-12-03**: Illustrated README: mascot, comic strip and badge grid.
+- **2026-12-03**: README polish, requirements and gitignore added; committed venv untracked (PR #1).
+- **2025-02-17**: Firmware, Random Forest scripts and datasets imported.
+
 
 ## Features
 
