@@ -46,6 +46,8 @@ flowchart LR
 | Relay | 9 |
 | Servo | 10 |
 
+![Wiring diagram](assets/wiring.svg)
+
 SIM800 needs its own external supply (the UNO 5 V rail cannot source its current bursts). The alert number is the `PHONE_1` constant in the sketch; replace the placeholder before flashing.
 
 ## Quickstart
