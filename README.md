@@ -45,7 +45,63 @@
 - **2025-02-17**: Firmware, Random Forest scripts and datasets imported.
 
 
-## Features
+## TinyML Ensemble Studio (Streamlit app)
+
+**Problem.** The repo trains a 100-tree Random Forest on a 7-sensor MQ gas dataset, but a forest of that size
+(about 470 KB of generated tables, see below) cannot run on the 32 KB Arduino UNO, and there was no tool to find
+out what does fit. **For** embedded engineers who must pick an ensemble that fits their board.
+
+**What it does** (`streamlit_app.py`, logic in `tinyml_studio/`):
+
+1. Load the repo CSVs or upload your own (numeric features + a label column).
+2. Train RandomForest, ExtraTrees, GradientBoosting and a soft-voting ensemble (RF + ET + GB) over a grid of
+   `n_estimators` and `max_depth`; accuracy, macro F1 and a confusion matrix on a stratified 30 % held-out split (`random_state=42`).
+3. Generate real C for every configuration and report C header bytes, tree/node counts and a flash estimate, then
+   plot an accuracy-vs-flash Pareto chart against the board's flash.
+4. Live predictor: one slider per feature, prediction and class probabilities.
+5. Download `tml_model.h`, with instructions for the Arduino sketch, and verify it: the header is compiled with
+   `gcc -Wall -Wextra -Werror` in a small harness and its class and probabilities are compared with scikit-learn on 50 rows.
+
+**How the export works.** `micromlgen` (named in the old roadmap) only handles single trees and random forests, so
+`tinyml_studio/exporter.py` generates the C itself for all four families with one layout: `uint8` feature ids,
+`float` thresholds and a `uint16` right-child/leaf index per node (left child is the next node), leaf tables in `PROGMEM`
+on AVR. Thresholds are rounded down to the nearest float32 so `x <= t` matches scikit-learn exactly.
+
+**Measured numbers** (bundled `Gas_Sensors_Measurements.csv`, 1,920 held-out rows, stratified 70/30, `random_state=42`;
+reproduce in the app or with `python -m pytest`):
+
+| Model | Held-out accuracy | Flash estimate |
+|---|---|---|
+| GradientBoosting n=50 depth=3 (best that fits a UNO in the default sweep) | 0.957 | 27.1 KB |
+| RandomForest n=10 depth=8 (shipped in the firmware demo) | 0.957 | 16.4 KB |
+| GradientBoosting n=50 depth=5 | 0.974 | 88.6 KB (does not fit a UNO) |
+| RandomForest n=100 unlimited depth | 0.974 | 460 KB |
+
+Flash estimate = exact bytes of the generated const tables + `.text` of the generated functions from `gcc -Os` for
+x86-64 (indicative; it is not an avr-gcc measurement and excludes your sketch, Serial, and AVR soft-float code).
+The C-vs-Python check passes on 50 rows (exact class agreement, max probability difference about 1e-7) for all four
+families, and on up to 300 rows in the test suite.
+
+**Firmware.** `GAS DETECTION ML MODEL + ARDUINO/arduino_code/ensemble_classifier_demo/` holds a sketch and a generated
+`tml_model.h` (regenerate with `python scripts/export_default.py`). `re_implementation.c` now includes `tml_model.h`
+instead of the non-existent `RandomForestModel.h`; the rest of that file is a design sketch that still calls an undefined
+`riskModel` and was never compiled. The sketch and header were not compiled with avr-gcc or flashed in this work (no AVR toolchain here).
+
+**Limitations.** Rows of the dataset are consecutive readings, so a random split is optimistic for new sessions.
+The model needs all 7 sensors but the repo hardware only wires the MQ2 (A0); the `MQ2_Readings.csv` option trains on that sensor alone.
+Estimates are for flash only: RAM use and inference time were not measured.
+
+**Run locally**
+
+```bash
+pip install -r requirements.txt      # Python 3.13; needs gcc on PATH for the size/verify features
+streamlit run streamlit_app.py
+pip install -r requirements-dev.txt && python -m pytest
+```
+
+**Deploy.** share.streamlit.io, main file `streamlit_app.py` (`packages.txt` installs gcc).
+
+## Features (original firmware)
 
 - MQ2 gas sensor read on an Arduino UNO (analog pin A0), with threshold-based severity, fire-risk and flammability labels (`arduino_code/finalcode.ino`).
 - SMS alert and call through a SIM800 GSM module using AT commands; buzzer, relay and servo outputs.
@@ -105,7 +161,7 @@ Random Forest on `dataset/Gas_Sensors_Measurements.csv`, 70/30 split, `random_st
 | Perfume | 0.95 | 0.96 |
 | Smoke | 1.00 | 1.00 |
 
-Overall accuracy 0.98. This is an offline evaluation on a public dataset, not a field test of the hardware. The shipped Arduino sketch uses threshold rules; the forest is not deployed on the board in this repository.
+Overall accuracy 0.98. This is an offline evaluation on a public dataset, not a field test of the hardware. The shipped Arduino sketch uses threshold rules; the new Studio exports a forest/ensemble header and a demo sketch for the board, but it was not flashed in this work.
 
 ## Project structure
 
@@ -118,11 +174,14 @@ GAS DETECTION ML MODEL + ARDUINO/
   test1.py, test2.py    Serial + decision-tree experiments
   tflite_implement.py   TensorFlow experiment
   re_implementation.c   C re-implementation of the sketch
+streamlit_app.py        TinyML Ensemble Studio entry point
+tinyml_studio/          data, models, C exporter, gcc verification
+tests/, scripts/        pytest suite, firmware header generator
 ```
 
 ## Roadmap
 
-- Export the trained forest to C (for example with micromlgen) and run it on the UNO.
+- Flash the exported ensemble on a real UNO and measure RAM and latency (the generator is done; avr-gcc verification is not).
 - Add a wiring diagram image (the `/hardware` folder referenced below does not exist yet).
 - Calibrate the PPM conversion against a reference gas.
 
