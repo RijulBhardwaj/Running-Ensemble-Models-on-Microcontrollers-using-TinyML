@@ -78,18 +78,18 @@ reproduce in the app or with `python -m pytest`):
 | RandomForest n=100 unlimited depth | 0.974 | 460 KB |
 
 Flash estimate = exact bytes of the generated const tables + `.text` of the generated functions from `gcc -Os` for
-x86-64 (indicative; it is not an avr-gcc measurement and excludes your sketch, Serial, and AVR soft-float code).
+x86-64 (indicative x86 number; the real avr-gcc/avr-size numbers are in the v2 section below).
 The C-vs-Python check passes on 50 rows (exact class agreement, max probability difference about 1e-7) for all four
 families, and on up to 300 rows in the test suite.
 
 **Firmware.** `GAS DETECTION ML MODEL + ARDUINO/arduino_code/ensemble_classifier_demo/` holds a sketch and a generated
 `tml_model.h` (regenerate with `python scripts/export_default.py`). `re_implementation.c` now includes `tml_model.h`
 instead of the non-existent `RandomForestModel.h`; the rest of that file is a design sketch that still calls an undefined
-`riskModel` and was never compiled. The sketch and header were not compiled with avr-gcc or flashed in this work (no AVR toolchain here).
+`riskModel` and was never compiled. The generated header is compiled with avr-gcc for the ATmega328P (see v2); the Arduino sketch itself was not built with the Arduino core or flashed.
 
 **Limitations.** Rows of the dataset are consecutive readings, so a random split is optimistic for new sessions.
 The model needs all 7 sensors but the repo hardware only wires the MQ2 (A0); the `MQ2_Readings.csv` option trains on that sensor alone.
-Estimates are for flash only: RAM use and inference time were not measured.
+Flash, static RAM and cycles are now measured with avr-gcc + simavr (v2 section); stack use and the Arduino core are not included.
 
 **Run locally**
 
@@ -99,7 +99,57 @@ streamlit run streamlit_app.py
 pip install -r requirements-dev.txt && python -m pytest
 ```
 
-**Deploy.** share.streamlit.io, main file `streamlit_app.py` (`packages.txt` installs gcc).
+
+### v2 upgrade: honest splits, real AVR numbers, int16 export, sensor-subset search
+
+**Who it's for / business value.** An embedded or IoT engineer who has a sensor dataset and must decide which model fits the
+chip they already ship, before they buy a bigger MCU or move to a cloud tool. The app answers three expensive questions in
+minutes: does it fit (real avr-gcc flash/RAM), is it fast enough (simulated cycles), and which sensors can I leave off the BOM
+(subset search) while using an evaluation that does not flatter the model.
+
+**What v2 adds** (all measured, all tested):
+
+1. **Real ATmega328P numbers.** `tinyml_studio/avr.py` compiles the header with `avr-gcc -Os -mmcu=atmega328p`, reports
+   flash and static RAM from `avr-size`, and runs it in simavr for cycles per inference (loop overhead subtracted).
+2. **int16 quantised export** (`export_header(..., quantize=True)`, checkbox in the app). 2-byte thresholds and an integer
+   tree walk. Lossless on integer features such as raw ADC counts (verified identical to scikit-learn); scaled and approximate otherwise.
+3. **Honest splits.** `random` (the old default), `blocks` (whole 100-row blocks held out) and `time` (last 30 % of each class).
+   The bundled CSV holds one 1,600-row session per class, so a session-grouped split is impossible (it would remove a whole class);
+   the chronological split is the strictest available.
+4. **Feature-subset search.** Exhaustive over all 127 sensor subsets (greedy above 10 features), best accuracy per size, and
+   the smallest subset within 1 point of the best.
+5. **Benchmark against emlearn, m2cgen, micromlgen** (`scripts/benchmark_compare.py`, results in `docs/BENCHMARK.md`).
+
+**Before to after** (bundled 7-sensor CSV, RandomForest n=10 depth=8, 1,920 held-out rows):
+
+| Evaluation | Accuracy | Note |
+|---|---|---|
+| Random stratified split (old, only option) | 0.957 | neighbouring readings leak into training |
+| Blocked (100-row blocks) | 0.944 | |
+| Chronological (last 30 % per class) | 0.915 | strictest; GradientBoosting n=50 depth=3 falls from 0.957 to 0.751 |
+
+| Same model | Flash | Static RAM | Cycles / inference |
+|---|---|---|---|
+| RF n=10 d=8, float (old x86 estimate: 16.8 KB) | 17,510 B avr-size | 30 B | about 12,800 (800 us at 16 MHz) |
+| RF n=10 d=8, int16 thresholds | 15,296 B (-13 %) | 16 B | about 9,400 (-26 %) |
+| GB n=50 d=3, float (old estimate 27.8 KB) | 29,548 B | 30 B | about 116,700 (7.3 ms) |
+| GB n=50 d=3, int16 | 23,630 B (-20 %) | 16 B | about 81,700 |
+
+Sensor subsets (RF n=10 d=8, picked on the same held-out rows, so slightly optimistic): MQ2 alone reaches 0.596 (random),
+0.456 (blocked), 0.465 (chronological); 4 sensors get within a point of all 7 (0.957 random, 0.942 blocked, 0.918 chronological).
+So the repo's MQ2-only hardware cannot tell the four gas states apart reliably; add at least MQ3/MQ6/MQ7/MQ8-class sensors.
+
+**Versus other tools** (details and caveats in `docs/BENCHMARK.md`; same forest, ATmega328P, simavr): emlearn's inline
+hard-vote trees are far smaller and faster (7.0 KB, about 1,100 cycles) at 0.947 vs our 0.957, because ours stores float class
+probabilities per leaf. m2cgen needs 2,014 B of static RAM (the UNO has 2,048) and crashes in simulation; micromlgen's C++ does
+not compile with bare avr-g++. Edge Impulse is cloud-only and was not benchmarked. Our edge: soft-voting ensembles and
+gradient boosting that those tools do not export, probabilities, and a gcc-verified match to scikit-learn.
+
+**Run the AVR parts locally:** `apt install gcc-avr avr-libc binutils-avr libsimavr-dev` (the app degrades gracefully without them).
+Benchmark: `pip install -r requirements-bench.txt && python scripts/benchmark_compare.py`.
+
+**Deploy** (share.streamlit.io): repository branch `ccr-89469e25-qxfhkm`, main file `streamlit_app.py`, Python 3.13.
+`packages.txt` installs gcc and the AVR toolchain; no secrets are needed. CI: `.github/workflows/ci.yml` (ruff + pytest).
 
 ## Features (original firmware)
 
@@ -181,7 +231,8 @@ tests/, scripts/        pytest suite, firmware header generator
 
 ## Roadmap
 
-- Flash the exported ensemble on a real UNO and measure RAM and latency (the generator is done; avr-gcc verification is not).
+- Flash the exported ensemble on a real UNO to confirm the simavr cycle count (avr-gcc flash/RAM and simavr cycles are done).
+- Compact leaves (uint8 probabilities or class ids): leaf tables are now the largest part of the flash (see docs/BENCHMARK.md).
 - Add a wiring diagram image (the `/hardware` folder referenced below does not exist yet).
 - Calibrate the PPM conversion against a reference gas.
 
