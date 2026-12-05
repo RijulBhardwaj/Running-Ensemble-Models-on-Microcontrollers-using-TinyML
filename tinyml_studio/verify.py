@@ -1,4 +1,5 @@
 """Compile the exported header with gcc and compare its predictions with scikit-learn."""
+
 from __future__ import annotations
 
 import shutil
@@ -8,6 +9,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 import numpy as np
+
 
 def _c(v: float) -> str:
     s = f"{float(v):.9g}"
@@ -55,15 +57,28 @@ def verify(model, header: str, X_rows: np.ndarray) -> Verification:
         td = Path(td)
         (td / "tml_model.h").write_text(header)
         (td / "main.c").write_text(HARNESS % {"n": len(X), "f": X.shape[1], "rows": rows})
-        cp = subprocess.run([gcc, "-std=c99", "-O1", "-Wall", "-Wextra", "-Werror", "-o", str(td / "t"), str(td / "main.c"), "-lm"],
-                            capture_output=True, text=True)
+        cp = subprocess.run(
+            [
+                gcc,
+                "-std=c99",
+                "-O1",
+                "-Wall",
+                "-Wextra",
+                "-Werror",
+                "-o",
+                str(td / "t"),
+                str(td / "main.c"),
+                "-lm",
+            ],
+            capture_output=True,
+            text=True,
+        )
         if cp.returncode:
             raise RuntimeError("gcc failed:\n" + cp.stderr[:2000])
         run = subprocess.run([str(td / "t")], capture_output=True, text=True, timeout=60)
     vals = np.array([[float(t) for t in ln.split()] for ln in run.stdout.strip().splitlines()])
     c_cls, c_p = vals[:, 0].astype(int), vals[:, 1:]
     py_p = model.predict_proba(X)
-    py_cls = np.argmax(py_p, axis=1)
     sk_cls = np.searchsorted(model.classes_, model.predict(X))
     bad = [int(i) for i in np.nonzero(c_cls != sk_cls)[0]]
     return Verification(len(X), len(X) - len(bad), float(np.abs(c_p - py_p).max()), gcc, bad)

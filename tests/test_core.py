@@ -80,10 +80,19 @@ def test_sweep_dedups_gb_depth_and_pareto(ds):
     res = models.sweep(ds, ["GradientBoosting", "RandomForest"], [5], [8, 12])
     assert [r.family for r in res].count("GradientBoosting") == 1  # 8 and 12 both cap to 5
     front = models.pareto_front(res)
-    assert front and all(a.flash_est <= b.flash_est and a.accuracy < b.accuracy for a, b in zip(front, front[1:]))
+    assert front and all(
+        a.flash_est <= b.flash_est and a.accuracy < b.accuracy for a, b in zip(front, front[1:], strict=False)
+    )
 
 
 def test_bundled_firmware_header_in_sync():
     from pathlib import Path
-    p = Path(data.REPO_ROOT, "GAS DETECTION ML MODEL + ARDUINO", "arduino_code", "ensemble_classifier_demo", "tml_model.h")
+
+    p = Path(
+        data.REPO_ROOT,
+        "GAS DETECTION ML MODEL + ARDUINO",
+        "arduino_code",
+        "ensemble_classifier_demo",
+        "tml_model.h",
+    )
     assert "tml_predict" in p.read_text()

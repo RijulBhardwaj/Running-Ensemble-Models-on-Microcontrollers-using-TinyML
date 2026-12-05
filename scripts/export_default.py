@@ -1,7 +1,8 @@
 """Regenerate the firmware header from the bundled 7-sensor dataset (random forest, 10 trees, depth 8).
 
-    python scripts/export_default.py
+python scripts/export_default.py
 """
+
 import sys
 from pathlib import Path
 
@@ -21,4 +22,6 @@ r = models.evaluate("RandomForest", 10, 8, ds, parts)
 ex = export_header(r.model, ds.feature_names, list(r.model.classes_), parts[0])
 OUT.parent.mkdir(parents=True, exist_ok=True)
 OUT.write_text(ex.header)
-print(f"{r.label}: held-out accuracy {r.accuracy:.4f}, nodes {ex.n_nodes}, const data {ex.data_bytes} B -> {OUT}")
+print(
+    f"{r.label}: held-out accuracy {r.accuracy:.4f}, nodes {ex.n_nodes}, const data {ex.data_bytes} B -> {OUT}"
+)

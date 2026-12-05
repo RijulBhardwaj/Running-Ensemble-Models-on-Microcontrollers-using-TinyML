@@ -16,6 +16,7 @@
 #define TML_RD16(p) pgm_read_word(p)
 #define TML_RD32(p) pgm_read_dword(p)
 #define TML_RDF(p)  pgm_read_float(p)
+#define TML_RDI16(p) ((int16_t)pgm_read_word(p))
 #else
 #ifndef PROGMEM
 #define PROGMEM
@@ -24,6 +25,7 @@
 #define TML_RD16(p) (*(p))
 #define TML_RD32(p) (*(p))
 #define TML_RDF(p)  (*(p))
+#define TML_RDI16(p) (*(p))
 #endif
 
 #define TML_N_FEATURES 7
