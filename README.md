@@ -38,6 +38,28 @@
 
 </div>
 
+[![CI](https://github.com/RijulBhardwaj/running-ensemble-models-on-microcontrollers-using-tinyml/actions/workflows/ci.yml/badge.svg?branch=ccr-89469e25-qxfhkm)](https://github.com/RijulBhardwaj/running-ensemble-models-on-microcontrollers-using-tinyml/actions/workflows/ci.yml) [![Deploy to Streamlit](https://static.streamlit.io/badges/streamlit_badge_black_white.svg)](https://share.streamlit.io/deploy?repository=RijulBhardwaj/running-ensemble-models-on-microcontrollers-using-tinyml&branch=ccr-89469e25-qxfhkm&mainModule=streamlit_app.py)
+
+## Screenshots (TinyML Ensemble Studio)
+![Train and compare: accuracy vs flash Pareto chart](docs/screenshots/compare.png)
+![Export and verify: generated C header size and flash fit](docs/screenshots/export.png)
+
+## Quick start (Studio)
+```bash
+pip install -r requirements.txt      # Python 3.13; gcc on PATH for the size/verify features
+streamlit run streamlit_app.py
+# open http://localhost:8501, pick a dataset on the sidebar, then use tabs 2 and 3
+```
+
+## Deploy
+[![Deploy to Streamlit](https://static.streamlit.io/badges/streamlit_badge_black_white.svg)](https://share.streamlit.io/deploy?repository=RijulBhardwaj/running-ensemble-models-on-microcontrollers-using-tinyml&branch=ccr-89469e25-qxfhkm&mainModule=streamlit_app.py) (one tap). Main file `streamlit_app.py`, Python 3.13; `packages.txt` installs gcc and the AVR toolchain. No secrets needed.
+
+## Tests
+`pip install -r requirements-dev.txt && python -m pytest -q` (38 tests; the AVR compile/simulate tests need `gcc-avr`, `avr-libc` and `libsimavr-dev`, installed in CI) and `ruff check .`.
+
+## Data & licences
+Code is MIT (see `LICENSE`). The gas-sensor CSVs under `GAS DETECTION ML MODEL + ARDUINO/` are the datasets already shipped in this repository.
+
 ## 📰 News
 
 - **2026-12-03**: Illustrated README: mascot, comic strip and badge grid.
