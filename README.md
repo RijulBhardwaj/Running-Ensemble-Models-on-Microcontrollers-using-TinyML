@@ -41,6 +41,8 @@
 [![CI](https://github.com/RijulBhardwaj/running-ensemble-models-on-microcontrollers-using-tinyml/actions/workflows/ci.yml/badge.svg?branch=ccr-89469e25-qxfhkm)](https://github.com/RijulBhardwaj/running-ensemble-models-on-microcontrollers-using-tinyml/actions/workflows/ci.yml) [![Deploy to Streamlit](https://static.streamlit.io/badges/streamlit_badge_black_white.svg)](https://share.streamlit.io/deploy?repository=RijulBhardwaj/running-ensemble-models-on-microcontrollers-using-tinyml&branch=ccr-89469e25-qxfhkm&mainModule=streamlit_app.py)
 
 ## Screenshots (TinyML Ensemble Studio)
+
+**Live app:** [https://rijulbhardwaj-running-ensemble-models-on--streamlit-app-hoq6vq.streamlit.app/](https://rijulbhardwaj-running-ensemble-models-on--streamlit-app-hoq6vq.streamlit.app/)
 ![Train and compare: accuracy vs flash Pareto chart](docs/screenshots/compare.png)
 ![Export and verify: generated C header size and flash fit](docs/screenshots/export.png)
 
