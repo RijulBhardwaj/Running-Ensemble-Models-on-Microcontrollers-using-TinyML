@@ -18,7 +18,7 @@ def test_boots_with_repo_dataset():
         "5. Feature subsets",
     ]
     assert len(at.slider) == 7  # one slider per feature
-    assert any("Prediction" in s.value for s in at.success)
+    assert any("Prediction" in s.value for s in at.markdown)
 
 
 def test_live_slider_interaction_and_second_dataset():
@@ -56,7 +56,7 @@ def test_split_mode_and_quantised_export_and_subsets():
     assert any("50/50" in x.value for x in at.success)
     next(b for b in at.button if "Search feature subsets" in b.label).click().run()
     assert not at.exception
-    assert any("Smallest subset" in x.value for x in at.success)
+    assert any("Smallest subset" in x.value for x in at.markdown)
 
 
 def test_avr_button_degrades_or_works():

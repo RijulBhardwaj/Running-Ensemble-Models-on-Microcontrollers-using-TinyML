@@ -343,7 +343,7 @@ with tab_live:
             )
     proba = sel.model.predict_proba(np.array([x], dtype=np.float32))[0]
     classes = list(sel.model.classes_)
-    st.success(f"Prediction: **{classes[int(np.argmax(proba))]}** ({proba.max():.1%})")
+    st.markdown(f"Prediction: **{classes[int(np.argmax(proba))]}** ({proba.max():.1%})")
     fig = go.Figure(go.Bar(x=classes, y=proba, marker_color="#2a7de1"))
     fig.update_layout(
         yaxis=dict(range=[0, 1], title="probability"), height=320, margin=dict(l=10, r=10, t=10, b=10)
@@ -370,7 +370,7 @@ with tab_sub:
         sres = hit[1]
         bps = subset.best_per_size(sres)
         small = subset.smallest_within(sres, 0.01)
-        st.success(
+        st.write(
             f"Smallest subset within 1 point of the best: **{small['features']}** ({int(small['k'])} of "
             f"{len(ds.feature_names)} sensors), accuracy {small['accuracy']:.4f}."
         )
