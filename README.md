@@ -145,6 +145,22 @@ probabilities per leaf. m2cgen needs 2,014 B of static RAM (the UNO has 2,048) a
 not compile with bare avr-g++. Edge Impulse is cloud-only and was not benchmarked. Our edge: soft-voting ensembles and
 gradient boosting that those tools do not export, probabilities, and a gcc-verified match to scikit-learn.
 
+**Compact layouts (RandomForest / ExtraTrees, Export tab "Layout").** Packed 5-byte nodes with int16 thresholds, one byte per
+leaf, integer vote accumulation, plus an if/else code layout with int16 immediates. Same forest, ATmega328P (avr-gcc -Os, simavr),
+1,920 held-out rows:
+
+| Export | Flash | Cycles | Agreement with scikit-learn | Held-out accuracy |
+|---|---|---|---|---|
+| Standard int16 (before) | 15,296 B | 9,304 | 100 % | 0.9568 |
+| Compact: uint8 probability leaves | 8,100 B | 4,029 | 100 % | 0.9568 |
+| Compact: class-id leaves (hard vote) | 5,882 B | 3,140 | 99.0 % | 0.9531 |
+| Compact: if/else code, class votes | 5,502 B | 659 | 99.0 % | 0.9531 |
+| emlearn 0.23.2 inline (hard vote) | 7,034 B | 1,094 | 97.7 % | 0.9469 |
+
+The old 12k-cycle walk was dominated by soft-float leaf accumulation and three separate flash reads per node; the packed
+walk with integer votes removes both, and the code layout removes the table reads entirely. Hard-vote layouts can differ from
+the soft average on about 1 % of rows.
+
 **Run the AVR parts locally:** `apt install gcc-avr avr-libc binutils-avr libsimavr-dev` (the app degrades gracefully without them).
 Benchmark: `pip install -r requirements-bench.txt && python scripts/benchmark_compare.py`.
 
@@ -232,7 +248,6 @@ tests/, scripts/        pytest suite, firmware header generator
 ## Roadmap
 
 - Flash the exported ensemble on a real UNO to confirm the simavr cycle count (avr-gcc flash/RAM and simavr cycles are done).
-- Compact leaves (uint8 probabilities or class ids): leaf tables are now the largest part of the flash (see docs/BENCHMARK.md).
 - Add a wiring diagram image (the `/hardware` folder referenced below does not exist yet).
 - Calibrate the PPM conversion against a reference gas.
 

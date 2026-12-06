@@ -134,3 +134,61 @@ def test_avr_reports_models_that_cannot_fit(ds):
     ex = export_header(r.model, ds.feature_names, list(r.model.classes_), parts[0])
     with pytest.raises(RuntimeError, match="does not fit"):
         avr.measure(ex.header, parts[1][:4], False, with_cycles=False)
+
+
+@needs_gcc
+@pytest.mark.parametrize("mode,min_agree", [("prob8", 0.995), ("vote", 0.97), ("vote_code", 0.97)])
+def test_compact_modes_agree_with_sklearn_and_are_small(ds, mode, min_agree):
+    parts = models.split(ds)
+    r = models.evaluate("RandomForest", 10, 8, ds, parts)
+    std = export_header(r.model, ds.feature_names, list(r.model.classes_), parts[0], quantize=True)
+    ex = export_header(r.model, ds.feature_names, list(r.model.classes_), parts[0], compact=mode)
+    assert ex.compact == mode and ex.quantized
+    v = verify.verify(r.model, ex.header, parts[1])
+    assert v.n_match / v.n_rows >= min_agree
+    if mode != "vote_code":
+        assert ex.data_bytes < std.data_bytes * 0.6
+
+
+def test_compact_rejects_unsupported_models(ds):
+    parts = models.split(ds)
+    r = models.evaluate("GradientBoosting", 5, 3, ds, parts)
+    with pytest.raises(TypeError):
+        export_header(r.model, ds.feature_names, list(r.model.classes_), parts[0], compact="vote")
+    with pytest.raises(ValueError):
+        export_header(
+            models.make_model("RandomForest", 3, 3).fit(parts[0], parts[2]),
+            ds.feature_names,
+            list(ds.classes),
+            parts[0],
+            compact="bogus",
+        )
+
+
+@needs_sim
+def test_compact_is_smaller_and_faster_on_avr(ds):
+    parts = models.split(ds)
+    r = models.evaluate("RandomForest", 10, 8, ds, parts)
+    rows, sc = parts[1][:16], feature_scales(parts[0])
+    base = export_header(r.model, ds.feature_names, list(r.model.classes_), parts[0], quantize=True)
+    a = avr.measure(base.header, rows, True, sc)
+    for mode in ("vote", "prob8", "vote_code"):
+        ex = export_header(r.model, ds.feature_names, list(r.model.classes_), parts[0], compact=mode)
+        b = avr.measure(ex.header, rows, True, sc)
+        assert b.flash_bytes < a.flash_bytes / 1.5 and b.cycles_per_inference < a.cycles_per_inference / 2
+
+
+@needs_gcc
+def test_compact_float_features_scaled():
+    rng = np.random.default_rng(2)
+    X = rng.normal(size=(500, 3)).astype(np.float32)
+    y = np.where(X[:, 0] + 0.5 * X[:, 1] > 0, "pos", "neg")
+    df = pd.DataFrame(X, columns=["a", "b", "c"]).assign(y=y)
+    d = data.build_dataset(df, "y", ["a", "b", "c"])
+    parts = models.split(d)
+    r = models.evaluate("RandomForest", 10, 5, d, parts)
+    for mode in ("vote", "prob8", "vote_code"):
+        ex = export_header(r.model, d.feature_names, list(r.model.classes_), parts[0], compact=mode)
+        assert not ex.exact_int and "TML_SCALE" in ex.header
+        v = verify.verify(r.model, ex.header, parts[1])
+        assert v.n_match / v.n_rows > 0.93

@@ -23,4 +23,4 @@
 | Benchmark vs emlearn/m2cgen/micromlgen | Script, not UI: needs optional deps (setuptools on 3.13), too heavy for Streamlit Cloud | Not a first-run feature | ADD as script + docs/BENCHMARK.md |
 | Live predictor, confusion matrix, download, gcc verify | Work, tested | Intuitive | KEEP |
 | Edge Impulse comparison | Cloud, no offline export | n/a | CUT from benchmark (qualitative only) |
-| Compact leaves (uint8 probabilities) | Benchmark shows leaf tables are why emlearn is 2.5x smaller | n/a | Not done: next step (out of this spec) |
+| Compact leaves (uint8 probabilities / class ids) + packed nodes + code layout | Leaf float tables were why emlearn was 2.5x smaller; float accumulation and 3 reads per node were the cycles | Layout dropdown, only for RF/ET | ADD (done in follow-up; beats emlearn on flash and cycles, see BENCHMARK.md) |

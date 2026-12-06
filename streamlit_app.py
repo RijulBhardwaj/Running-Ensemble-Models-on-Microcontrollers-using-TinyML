@@ -10,6 +10,7 @@ import plotly.graph_objects as go
 import streamlit as st
 
 from tinyml_studio import avr, data, models, subset, verify
+from tinyml_studio.compact import compactable
 from tinyml_studio.exporter import export_header, feature_scales
 from tinyml_studio.plots import confusion_figure, pareto_figure
 
@@ -202,9 +203,29 @@ with tab_exp:
         help="2 bytes instead of 4 per node and no software-float compares on AVR. Exact when every "
         "feature is an integer (raw ADC counts); otherwise features are scaled and results may differ.",
     )
-    ex = export_header(sel.model, ds.feature_names, list(sel.model.classes_), parts[0], quantize=quant)
+    LAYOUTS = {
+        "none": "Standard (float or int16 tables, float probabilities)",
+        "prob8": "Compact: uint8 probability leaves, packed nodes (int16)",
+        "vote": "Compact: class-id leaves, packed nodes, majority vote (int16)",
+        "vote_code": "Compact: if/else code, class votes, fastest (int16)",
+    }
+    can_compact = compactable(sel.model)
+    layout = st.selectbox(
+        "Layout",
+        list(LAYOUTS) if can_compact else ["none"],
+        format_func=LAYOUTS.get,
+        help="Compact layouts (RandomForest / ExtraTrees only) store one byte per leaf and walk packed int16 nodes: "
+        "2-3x less flash, 3-15x fewer cycles. Vote layouts may disagree with scikit-learn's soft average on a "
+        "percent or so of rows; verify below.",
+    )
+    quant = quant or layout != "none"
+    ex = export_header(
+        sel.model, ds.feature_names, list(sel.model.classes_), parts[0], quantize=quant, compact=layout
+    )
     st.subheader(f"Export: {sel.label}" + (" (int16)" if quant else ""))
-    if quant:
+    if layout != "none":
+        st.caption(f"Compact layout `{layout}`: const data {ex.data_bytes:,} B.")
+    elif quant:
         st.caption(
             "Lossless: all features are integers."
             if ex.exact_int
@@ -214,7 +235,10 @@ with tab_exp:
     a.metric("Trees", ex.n_trees)
     b.metric("Nodes", ex.n_nodes)
     c.metric("C header size", f"{ex.c_bytes / 1024:.1f} KB")
-    est = sel.flash_est_q if quant else sel.flash_est
+    if layout != "none":
+        est = ex.data_bytes + (models.gcc_text_bytes(ex.header) or 0)
+    else:
+        est = sel.flash_est_q if quant else sel.flash_est
     d.metric(
         "Flash estimate (x86 -Os)",
         f"{est / 1024:.1f} KB",
@@ -230,7 +254,7 @@ with tab_exp:
             "avr-gcc is not installed here (apt: gcc-avr avr-libc binutils-avr libsimavr-dev), so the AVR build is skipped."
         )
     else:
-        avr_key = (sel.label, quant, split_mode, source_key, tuple(feats))
+        avr_key = (sel.label, quant, layout, split_mode, source_key, tuple(feats))
         if st.button("Compile for ATmega328P and simulate"):
             try:
                 sc = feature_scales(parts[0]) if quant else None
@@ -275,10 +299,16 @@ with tab_exp:
     if st.button("Compile and compare 50 rows"):
         try:
             v = verify.verify(sel.model, ex.header, verify.pick_rows(parts[1], 50))
-            (st.success if v.ok else st.error)(
+            msg = (
                 f"{v.n_match}/{v.n_rows} predictions identical to scikit-learn; max |probability difference| = {v.max_proba_diff:.2e}. "
                 f"Compiler: {v.compiler}. Mismatching rows: {v.mismatches or 'none'}."
             )
+            if v.ok:
+                st.success(msg)
+            elif layout in ("vote", "vote_code", "prob8"):
+                st.info("Compact layout: small disagreement with the soft average is expected. " + msg)
+            else:
+                st.error(msg)
         except RuntimeError as e:
             st.error(str(e))
 

@@ -46,6 +46,7 @@ class ExportResult:
     components: list[str] = field(default_factory=list)
     quantized: bool = False
     exact_int: bool = True  # quantised mode only: every feature is integral and int16-sized (lossless)
+    compact: str = "none"  # "vote" / "prob8" for the compact forest layout (see compact.py)
 
 
 def _f32(v: float) -> float:
@@ -118,9 +119,14 @@ def export_header(
     X_ref: np.ndarray,
     prefix: str = "tml",
     quantize: bool = False,
+    compact: str = "none",
 ) -> ExportResult:
     """Generate the C header. X_ref: training rows, used to recover the GB init score (first row) and,
     with quantize=True, the per-feature int16 scales."""
+    if compact != "none":
+        from .compact import export_compact
+
+        return export_compact(model, feature_names, class_names, X_ref, compact, prefix)
     comps = _components(model)
     n_feat, n_cls = len(feature_names), len(class_names)
     if n_feat > LEAF_MARK - 1:

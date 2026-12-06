@@ -83,7 +83,9 @@ class Tool:
         self.name, self.body, self.kind, self.lang, self.note = name, body, kind, lang, note
 
 
-def build(tool: Tool, nf: int, Xte: np.ndarray, yte_idx: np.ndarray, rows_cyc: np.ndarray) -> dict:
+def build(
+    tool: Tool, nf: int, Xte: np.ndarray, yte_idx: np.ndarray, rows_cyc: np.ndarray, sk_idx: np.ndarray
+) -> dict:
     res = {"tool": tool.name, "note": tool.note}
     with tempfile.TemporaryDirectory() as td:
         td = Path(td)
@@ -106,6 +108,7 @@ def build(tool: Tool, nf: int, Xte: np.ndarray, yte_idx: np.ndarray, rows_cyc: n
             return res
         out = subprocess.run([str(td / "h")], capture_output=True, text=True).stdout.split()
         res["accuracy"] = float(np.mean(np.array(out, dtype=int) == yte_idx))
+        res["agree"] = float(np.mean(np.array(out, dtype=int) == sk_idx))
         # AVR flash/RAM
         acc = "avr-gcc" if tool.lang == "c" else "avr-g++"
         flags = ["-mmcu=atmega328p", "-DF_CPU=16000000UL", "-Os", "-w"]
@@ -160,6 +163,7 @@ def main() -> None:
     model = models.make_model("RandomForest", a.n, a.depth).fit(Xtr, ytr)
     nf, ncls = len(ds.feature_names), len(model.classes_)
     yte_idx = np.searchsorted(model.classes_, yte)
+    sk_idx = np.searchsorted(model.classes_, model.predict(Xte))
     sk_acc = float((model.predict(Xte) == yte).mean())
     rows_cyc = Xte[:64]
     Xi = Xte.astype(np.int16)
@@ -181,6 +185,20 @@ def main() -> None:
             "i",
         )
     )
+
+    for mode, label in (
+        ("vote", "ours compact: table walk, class-id leaves"),
+        ("prob8", "ours compact: table walk, uint8 probability leaves"),
+        ("vote_code", "ours compact: if/else code, class votes"),
+    ):
+        exc = export_header(model, ds.feature_names, list(model.classes_), Xtr, compact=mode)
+        tools.append(
+            Tool(
+                label,
+                exc.header + "\nstatic int bench_predict(const XT *x){ return tml_predict_i16(x); }\n",
+                "i",
+            )
+        )
 
     try:
         import emlearn
@@ -244,6 +262,7 @@ def main() -> None:
                 Xte if t.kind == "f" else Xi,
                 yte_idx,
                 rows_cyc if t.kind == "f" else rows_cyc.astype(np.int16),
+                sk_idx,
             )
         )
 
@@ -258,8 +277,8 @@ def main() -> None:
         "includes a one-sample input buffer). Cycles: simavr ATmega328P, mean over 64 held-out rows, loop and row-load "
         "overhead subtracted. 16 MHz.",
         "",
-        "| Tool | Held-out accuracy (C) | Flash (B) | Static RAM (B) | Cycles / inference | us @16 MHz | Note |",
-        "|---|---|---|---|---|---|---|",
+        "| Tool | Held-out accuracy (C) | Agreement with scikit-learn | Flash (B) | Static RAM (B) | Cycles / inference | us @16 MHz | Note |",
+        "|---|---|---|---|---|---|---|---|",
     ]
     for r in rows:
         if "error" in r:
@@ -269,10 +288,10 @@ def main() -> None:
                 if "cstdarg" in r["error"]
                 else r["error"][:100].replace("|", "/").replace("\n", " ")
             )
-            md.append(f"| {r['tool']} | {accs} | n/a | n/a | n/a | n/a | {why} |")
+            md.append(f"| {r['tool']} | {accs} | n/a | n/a | n/a | n/a | n/a | {why} |")
         else:
             md.append(
-                f"| {r['tool']} | {r['accuracy']:.4f} | {r['flash']} | {r['ram']} | {'n/a' if r['cycles'] is None else format(r['cycles'], '.0f')} | "
+                f"| {r['tool']} | {r['accuracy']:.4f} | {r['agree']:.4f} | {r['flash']} | {r['ram']} | {'n/a' if r['cycles'] is None else format(r['cycles'], '.0f')} | "
                 f"{'n/a' if r['cycles'] is None else format(r['cycles'] / 16, '.0f')} | {r['note']} |"
             )
     md += [

@@ -70,3 +70,15 @@ def test_avr_button_degrades_or_works():
         assert any(m.label.startswith("Flash (avr-size)") for m in at.metric)
     else:
         assert not btn and any("avr-gcc is not installed" in i.value for i in at.info)
+
+
+def test_compact_layout_option():
+    at = _app()
+    sb = next(s for s in at.selectbox if s.label.startswith("Selected model"))
+    sb.select([o for o in sb.options if o.startswith("RandomForest")][0]).run()
+    lay = next(x for x in at.selectbox if x.label == "Layout")
+    lay.select("vote_code").run()
+    assert not at.exception
+    next(b for b in at.button if "Compile and compare" in b.label).click().run()
+    assert not at.exception
+    assert any("predictions identical" in x.value for x in list(at.success) + list(at.info))
