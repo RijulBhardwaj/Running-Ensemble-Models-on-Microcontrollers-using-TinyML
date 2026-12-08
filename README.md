@@ -132,7 +132,7 @@ on AVR. Thresholds are rounded down to the nearest float32 so `x <= t` matches s
 
 ### Measured numbers
 
-Measured on the bundled `Gas_Sensors_Measurements.csv`, 1,920 held-out rows, stratified 70/30, `random_state=42`; reproduce in the app or with `python -m pytest`):
+Measured on the bundled `Gas_Sensors_Measurements.csv`, 1,920 held-out rows, stratified 70/30, `random_state=42`; reproduce in the app or with `python -m pytest`:
 
 | Model | Held-out accuracy | Flash estimate |
 |---|---|---|
