@@ -38,7 +38,7 @@
 
 </div>
 
-[![CI](https://github.com/RijulBhardwaj/running-ensemble-models-on-microcontrollers-using-tinyml/actions/workflows/ci.yml/badge.svg?branch=ccr-89469e25-qxfhkm)](https://github.com/RijulBhardwaj/running-ensemble-models-on-microcontrollers-using-tinyml/actions/workflows/ci.yml) [![Deploy to Streamlit](https://static.streamlit.io/badges/streamlit_badge_black_white.svg)](https://share.streamlit.io/deploy?repository=RijulBhardwaj/running-ensemble-models-on-microcontrollers-using-tinyml&branch=ccr-89469e25-qxfhkm&mainModule=streamlit_app.py)
+[![CI](https://github.com/RijulBhardwaj/running-ensemble-models-on-microcontrollers-using-tinyml/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/RijulBhardwaj/running-ensemble-models-on-microcontrollers-using-tinyml/actions/workflows/ci.yml) [![Deploy to Streamlit](https://static.streamlit.io/badges/streamlit_badge_black_white.svg)](https://share.streamlit.io/deploy?repository=RijulBhardwaj/running-ensemble-models-on-microcontrollers-using-tinyml&branch=main&mainModule=streamlit_app.py)
 
 **Running Ensemble Models on Microcontrollers (TinyML)** is two things in one repository. The first is an MQ2-based gas-leak alarm built on an Arduino UNO that sends an SMS (and places a call) through a SIM800 GSM module when readings cross a threshold. The second is **TinyML Ensemble Studio**, a Streamlit app that answers the question the alarm raises: a 100-tree Random Forest trained on the 7-sensor MQ dataset is far too big for a 32 KB UNO, so which ensemble actually fits, how fast does it run, and how accurate is it under an honest evaluation?
 
@@ -244,7 +244,7 @@ Open `arduino_code/finalcode.ino` in the Arduino IDE, set `PHONE_1`, select boar
 
 ### Deploy (Streamlit Community Cloud)
 
-[![Deploy to Streamlit](https://static.streamlit.io/badges/streamlit_badge_black_white.svg)](https://share.streamlit.io/deploy?repository=RijulBhardwaj/running-ensemble-models-on-microcontrollers-using-tinyml&branch=ccr-89469e25-qxfhkm&mainModule=streamlit_app.py) Main file `streamlit_app.py`, branch `ccr-89469e25-qxfhkm`, Python 3.13. `packages.txt` installs gcc and the AVR toolchain. No secrets are needed.
+[![Deploy to Streamlit](https://static.streamlit.io/badges/streamlit_badge_black_white.svg)](https://share.streamlit.io/deploy?repository=RijulBhardwaj/running-ensemble-models-on-microcontrollers-using-tinyml&branch=main&mainModule=streamlit_app.py) Main file `streamlit_app.py`, branch `main`, Python 3.13. `packages.txt` installs gcc and the AVR toolchain. No secrets are needed.
 
 ## Tests
 
