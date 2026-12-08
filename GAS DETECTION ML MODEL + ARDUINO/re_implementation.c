@@ -1,6 +1,6 @@
 #include <Servo.h>
 #include <SoftwareSerial.h>
-#include <RandomForestModel.h>
+#include "tml_model.h"  // exported ensemble (TinyML Ensemble Studio); API: tml_predict(x), tml_predict_proba(x, p)
 
 // Hardware Definitions
 #define SIM800_TX 2

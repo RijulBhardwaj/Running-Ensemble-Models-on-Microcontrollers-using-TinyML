@@ -1,0 +1,5 @@
+gcc
+gcc-avr
+avr-libc
+binutils-avr
+libsimavr-dev
