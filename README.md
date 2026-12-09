@@ -308,3 +308,13 @@ assets/                     README mascot, banner, story and wiring diagram
 ## Data and licences
 
 Code is MIT (see `LICENSE`). The gas-sensor CSVs under `GAS DETECTION ML MODEL + ARDUINO/dataset/` are the datasets shipped in this repository.
+
+<!-- ai-profile:start -->
+## Author
+
+Built by **Rijul Bhardwaj**, AI Engineer at Accion Labs (Bengaluru, India).
+
+[Portfolio](https://personal-website.rijul-ec21.workers.dev/) · [GitHub](https://github.com/RijulBhardwaj) · [LinkedIn](https://www.linkedin.com/in/rijul-bhardwaj-22206629a)
+
+To cite this project, use **Cite this repository** on the GitHub page (from `CITATION.cff`).
+<!-- ai-profile:end -->

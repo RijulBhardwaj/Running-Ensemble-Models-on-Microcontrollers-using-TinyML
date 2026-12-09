@@ -1,0 +1,25 @@
+# managed-by: geo-sync (regenerated from data/profile.json; delete this line to take ownership of the file)
+cff-version: 1.2.0
+message: "If you use or reference this project, please cite it as below."
+type: software
+title: "Running Ensemble Models on Microcontrollers using TinyML"
+authors:
+  - given-names: "Rijul"
+    family-names: "Bhardwaj"
+    website: "https://personal-website.rijul-ec21.workers.dev/"
+repository-code: "https://github.com/RijulBhardwaj/Running-Ensemble-Models-on-Microcontrollers-using-TinyML"
+url: "https://github.com/RijulBhardwaj/Running-Ensemble-Models-on-Microcontrollers-using-TinyML"
+abstract: "TinyML gas-leak detector: MQ2 sensor + Arduino UNO + SIM800 SMS alerts, with a Random Forest gas-type classifier (98% accuracy offline)."
+keywords:
+  - "arduino"
+  - "embedded-ml"
+  - "gas-leak-detection"
+  - "iot"
+  - "mq2"
+  - "python"
+  - "random-forest"
+  - "scikit-learn"
+  - "sim800"
+  - "streamlit"
+  - "tinyml"
+license: "MIT"
